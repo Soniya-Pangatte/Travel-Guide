@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>State — Travel Guide</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="state.css">
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="state-topbar">
+    <button class="back-btn" onclick="window.location.href='index.html'">&#8592; Back to India</button>
+    <div class="topbar-logo">Travel Guide</div>
+  </div>
+
+  <!-- HERO -->
+  <div class="state-hero" id="stateHero">
+    <div class="hero-bg-art" id="heroBg"></div>
+    <div class="hero-pattern"></div>
+    <div class="hero-glow" id="heroGlow"></div>
+    <div class="hero-bottom-fade" id="heroFade"></div>
+
+    <div class="state-hero-content">
+      <div class="hero-eyebrow">
+        <div class="hero-flag-line"></div>
+        <span class="hero-country">India · State Guide</span>
+      </div>
+      <span class="state-hero-emoji" id="stateEmoji"></span>
+      <h1 id="stateName">State Name</h1>
+      <div class="state-tagline-row">
+        <span class="tagline-dash">—</span>
+        <span class="tagline" id="stateTagline"></span>
+      </div>
+      <div class="hero-pills" id="stateStats"></div>
+
+      <!-- Search bar -->
+      <div class="hero-search">
+        <input type="text" id="heroSearch" placeholder="Search places, cities, attractions..." oninput="searchPlaces(this.value)" onkeydown="if(event.key==='Enter')searchPlaces(this.value)">
+        <button class="hero-search-btn" onclick="searchPlaces(document.getElementById('heroSearch').value)">Search</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAN BANNER -->
+  <div class="plan-banner" id="planBanner">
+    <div class="plan-banner-left">
+      <div class="plan-icon-wrap">🗺️</div>
+      <div>
+        <h3>Plan Your Trip</h3>
+        <p>Get a smart itinerary based on distances — tailored to your trip length</p>
+      </div>
+    </div>
+    <button class="plan-open-btn" onclick="openPlanModal()">
+      Create Itinerary &nbsp;→
+    </button>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="state-content">
+
+    <!-- FEATURED CITIES -->
+    <div id="featuredSection" style="display:none">
+      <div class="section-header">
+        <div class="section-icon">🔥</div>
+        <h2>Featured Cities</h2>
+        <div class="section-line"></div>
+        <span class="section-count" id="featuredCount"></span>
+      </div>
+      <div class="city-grid featured-grid" id="featuredCities"></div>
+    </div>
+
+    <!-- ALL PLACES -->
+    <div class="section-header" style="margin-top:52px">
+      <div class="section-icon">📍</div>
+      <h2 id="placesLabel">Famous Places</h2>
+      <div class="section-line"></div>
+      <span class="section-count" id="placesCount"></span>
+    </div>
+
+    <div class="filter-row" id="placesFilter"></div>
+    <div class="places-grid" id="placesGrid"></div>
+
+  </div>
+
+  <!-- ============= ITINERARY MODAL ============= -->
+  <div class="modal-overlay" id="planModal" onclick="closePlanModal(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closePlanModalDirect()">✕</button>
+
+      <div class="modal-header">
+        <div class="modal-header-icon">🗺️</div>
+        <h2 class="modal-title">Trip Planner</h2>
+      </div>
+      <p class="modal-sub" id="modalStateName"></p>
+
+      <!-- STEP 1 -->
+      <div class="modal-step" id="step1">
+        <div class="modal-step-label">
+          <span class="step-badge">1</span> Choose a destination
+        </div>
+        <div class="modal-city-btns" id="modalCityBtns"></div>
+      </div>
+
+      <div class="modal-divider" id="divider12" style="display:none"></div>
+
+      <!-- STEP 2 -->
+      <div class="modal-step" id="step2" style="display:none">
+        <div class="modal-step-label">
+          <span class="step-badge">2</span> How long is your trip?
+        </div>
+        <div class="days-notice" id="daysNotice"></div>
+        <div class="duration-btns" id="durationBtns"></div>
+        <button class="generate-btn" onclick="generateItinerary()">✨ Generate Smart Itinerary</button>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="modal-step" id="step3" style="display:none">
+        <div class="itin-result-header">
+          <h4 id="itinTitle"></h4>
+          <p id="itinSub"></p>
+          <button class="back-step-btn" onclick="backToStep2()">← Change</button>
+        </div>
+        <div class="itin-summary" id="itinSummary"></div>
+        <div id="itinDays"></div>
+        <div class="itin-tips">
+          <h5>💡 Smart Travel Tips</h5>
+          <ul>
+            <li>Places are ordered by distance to minimize travel time</li>
+            <li>Start early (7–8 AM) to beat crowds at popular sites</li>
+            <li>Keep 30–45 min buffer between stops for meals &amp; rest</li>
+            <li>Book accommodation near the city centre for convenience</li>
+            <li>Hire a local guide at heritage &amp; spiritual sites</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CITY PLACES MODAL placeholder -->
+  <div id="cityPlacesModal" onclick="if(event.target===this)closeCityModal()"></div>
+
+  <footer style="background:#0d1b2a;color:rgba(255,255,255,0.4);text-align:center;padding:20px;font-size:13px;font-family:'DM Sans',sans-serif">
+    © 2026 Travel Guide &nbsp;·&nbsp; All Rights Reserved
+  </footer>
+
+  <script src="stateData.js"></script>
+  <script src="state.js"></script>
+</body>
+</html>
