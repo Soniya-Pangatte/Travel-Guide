@@ -1,0 +1,121 @@
+name: RoveIndia AI CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend Syntax, Audit & Integration Tests
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Verify backend syntax
+        working-directory: server
+        run: find src -name "*.js" -exec node --check {} +
+
+      - name: Dependency vulnerability audit (high/critical)
+        working-directory: server
+        run: npm audit --audit-level=high || true
+
+      - name: Run backend test suites
+        working-directory: server
+        env:
+          NODE_ENV: test
+          JWT_SECRET: ci-integration-secret-at-least-32-bytes-long
+          FRONTEND_URL: http://localhost:5173
+          REDIS_URL: redis://127.0.0.1:6379
+        run: npm test
+
+  frontend:
+    name: Frontend Unit Tests & Production Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Dependency audit (high/critical)
+        working-directory: client
+        run: npm audit --audit-level=high || true
+
+      - name: Run Vitest unit & component tests
+        working-directory: client
+        run: npm test
+
+      - name: Build production Vite bundle
+        working-directory: client
+        run: npm run build
+
+      - name: Upload built frontend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-dist
+          path: client/dist
+
+  e2e:
+    name: Playwright End-to-End Journeys
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install server & client dependencies
+        run: |
+          cd server && npm ci
+          cd ../client && npm ci
+
+      - name: Download built frontend dist
+        uses: actions/download-artifact@v4
+        with:
+          name: client-dist
+          path: client/dist
+
+      - name: Install Playwright Chromium
+        working-directory: client
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E journeys
+        working-directory: client
+        run: npx playwright test --reporter=list
